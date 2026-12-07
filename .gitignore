@@ -1,0 +1,14 @@
+# Build / test artifacts
+dist/
+test-results/
+node_modules/
+
+# Python / backend
+backend/fastapi/.venv/
+backend/fastapi/**/__pycache__/
+*.pyc
+__pycache__/
+
+# Environment
+.env
+.env.local
