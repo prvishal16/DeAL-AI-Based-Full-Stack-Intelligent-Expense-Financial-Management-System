@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from motor.motor_asyncio import AsyncIOMotorDatabase
+
 
 from ..schemas import SyncChange
 from .dedupe import build_import_hash
@@ -68,7 +68,7 @@ def clean(record: dict[str, Any] | None) -> dict[str, Any] | None:
     return copy
 
 
-async def apply_change(db: AsyncIOMotorDatabase, user_id: str, change: SyncChange) -> dict[str, Any]:
+async def apply_change(db: Any, user_id: str, change: SyncChange) -> dict[str, Any]:
     collection = db[COLLECTIONS[change.entity]]
     entity_id = change.entityId
     incoming_time = change.updatedAt or change.timestamp or utc_now()
@@ -154,7 +154,7 @@ async def apply_change(db: AsyncIOMotorDatabase, user_id: str, change: SyncChang
     return outcome
 
 
-async def apply_batch(db: AsyncIOMotorDatabase, user_id: str, changes: list[SyncChange]) -> dict[str, Any]:
+async def apply_batch(db: Any, user_id: str, changes: list[SyncChange]) -> dict[str, Any]:
     applied = 0
     deleted = 0
     conflicts = 0
@@ -189,7 +189,7 @@ async def apply_batch(db: AsyncIOMotorDatabase, user_id: str, changes: list[Sync
     }
 
 
-async def export_data(db: AsyncIOMotorDatabase, user_id: str) -> dict[str, Any]:
+async def export_data(db: Any, user_id: str) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for entity in ENTITIES:
         collection = db[COLLECTIONS[entity]]
@@ -209,7 +209,7 @@ async def export_data(db: AsyncIOMotorDatabase, user_id: str) -> dict[str, Any]:
     return result
 
 
-async def sync_status(db: AsyncIOMotorDatabase, user_id: str) -> dict[str, Any]:
+async def sync_status(db: Any, user_id: str) -> dict[str, Any]:
     counts = {}
     for entity, key in EXPORT_KEYS.items():
         counts[key] = await db[COLLECTIONS[entity]].count_documents({"userId": user_id, "deletedAt": None})

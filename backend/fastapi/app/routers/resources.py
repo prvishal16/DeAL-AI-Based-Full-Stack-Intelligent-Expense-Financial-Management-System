@@ -4,7 +4,6 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
 from ..database import database
@@ -12,7 +11,7 @@ from ..security import current_user
 from ..services.sync_service import clean, sanitize, utc_now
 
 
-def db() -> AsyncIOMotorDatabase:
+def db() -> Any:
     try:
         return database()
     except RuntimeError as error:

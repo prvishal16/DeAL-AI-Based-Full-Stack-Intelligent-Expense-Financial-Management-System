@@ -2,18 +2,18 @@ from __future__ import annotations
 
 from typing import Optional
 
-from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
+from pymongo import AsyncMongoClient
 
 from .config import settings
 
-client: Optional[AsyncIOMotorClient] = None
+client: Optional[AsyncMongoClient] = None
 
 
 def connect() -> None:
     global client
     if not settings.mongodb_uri:
         return
-    client = AsyncIOMotorClient(
+    client = AsyncMongoClient(
         settings.mongodb_uri,
         serverSelectionTimeoutMS=8000,
         maxPoolSize=10,
@@ -27,7 +27,7 @@ def disconnect() -> None:
         client = None
 
 
-def database() -> AsyncIOMotorDatabase:
+def database():
     if client is None:
         raise RuntimeError("MongoDB is not configured")
     try:

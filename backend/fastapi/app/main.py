@@ -5,13 +5,15 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import AsyncIterator
 
-from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pymongo.errors import PyMongoError
 
 from .config import allowed_origins, settings
 from .database import connect, database_state, disconnect, ensure_indexes
+from .errors import ApiError, envelope
+from .middleware import RequestIDMiddleware, metrics
 from .routers import auth, ml, payments, sync, transactions
 from .routers.resources import make_resource_router
 from .security import decode_token
@@ -34,10 +36,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="DeAl expense tracker API",
-    version="1.0.0",
+    version="2.0.0",
     description="Dual-mode expense tracker cloud API with JWT, MongoDB, Stripe and WebSocket sync.",
     lifespan=lifespan,
 )
+
+app.add_middleware(RequestIDMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
@@ -61,6 +65,14 @@ async def security_headers(request, call_next):
 @app.exception_handler(PyMongoError)
 async def mongo_error(_request, _error: PyMongoError) -> JSONResponse:
     return JSONResponse(status_code=503, content={"detail": "The cloud database is unavailable."})
+
+
+@app.exception_handler(ApiError)
+async def api_error_handler(_request, error: ApiError) -> JSONResponse:
+    return JSONResponse(
+        status_code=error.status,
+        content={"error": {"code": error.code, "message": error.message, "requestId": ""}},
+    )
 
 
 async def health_payload() -> dict:
@@ -93,6 +105,17 @@ async def root() -> dict:
         "docs": "/docs",
         "websocket": "/ws?token=<accessToken>",
     }
+
+
+@app.get("/ready")
+async def ready() -> dict:
+    state = await database_state()
+    return {"status": "ready" if state == "connected" else "not_ready", "database": state}
+
+
+@app.get("/metrics")
+async def metrics_endpoint() -> dict:
+    return metrics.snapshot()
 
 
 app.include_router(auth.router)

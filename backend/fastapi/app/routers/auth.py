@@ -3,10 +3,11 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 
+from typing import Any
+
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from ..database import database
 from ..schemas import LoginRequest, RefreshRequest, RegisterRequest
@@ -23,7 +24,7 @@ COOKIE_NAME = "deal_refresh"
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-def db() -> AsyncIOMotorDatabase:
+def db() -> Any:
     try:
         return database()
     except RuntimeError as error:

@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import re
 from typing import Any
-from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
 from ..database import database
@@ -17,7 +15,7 @@ from ..websocket import manager
 router = APIRouter(prefix="/api/transactions", tags=["transactions"])
 
 
-def db() -> AsyncIOMotorDatabase:
+def db() -> Any:
     try:
         return database()
     except RuntimeError as error:

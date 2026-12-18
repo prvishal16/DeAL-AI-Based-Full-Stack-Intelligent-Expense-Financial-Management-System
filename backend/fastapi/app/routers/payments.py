@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 from typing import Any
-
 import stripe
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from ..config import allowed_origins, settings
 from ..database import database

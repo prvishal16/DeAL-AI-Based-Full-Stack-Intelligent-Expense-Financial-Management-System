@@ -10,9 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
-from motor.motor_asyncio import AsyncIOMotorDatabase
-from pydantic import BaseModel, Field
 
+from pydantic import BaseModel, Field
 from ..database import database
 from ..security import current_user
 
@@ -34,7 +33,7 @@ KEYWORD_CATEGORIES: dict[str, tuple[str, ...]] = {
 }
 
 
-def db() -> AsyncIOMotorDatabase:
+def db() -> Any:
     try:
         return database()
     except RuntimeError as error:

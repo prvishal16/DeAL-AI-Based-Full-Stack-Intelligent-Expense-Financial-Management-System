@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
-from motor.motor_asyncio import AsyncIOMotorDatabase
+from typing import Any
 
+from fastapi import APIRouter, Depends, HTTPException
+from pymongo import ReturnDocument
 from ..database import database
 from ..schemas import SyncBatchRequest
 from ..security import current_user
